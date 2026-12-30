@@ -1,10 +1,12 @@
+import { lineHtml } from '../src/lines.mjs';
+
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function quote(beat, ctx) {
   const html = `
   <div class="stack">
     <div class="mark" aria-hidden="true">«</div>
-    <blockquote class="q" dir="rtl">${esc(beat.text)}</blockquote>
+    <blockquote class="q" dir="rtl">${lineHtml(beat, esc)}</blockquote>
     ${beat.by ? `<div class="by" dir="rtl">${esc(beat.by)}</div>` : ''}
   </div>`;
   const anim = [

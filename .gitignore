@@ -1,4 +1,10 @@
+films/*/out/frames/
+films/*/out/*.mp4
 node_modules/
+out/frames/
+films/*/out/frames/
 examples/*/out/frames/
-*.log
-.DS_Store
+out/scene.html
+films/*/out/scene.html
+examples/*/out/scene.html
+**/out/

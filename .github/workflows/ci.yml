@@ -33,5 +33,7 @@ jobs:
         run: node test/counts.mjs
       - name: the demo fails exactly the rules in its snapshot
         run: node test/demo-fails.mjs
+      - name: image beats satisfy the image gate
+        run: node test/media-template.mjs
       - name: the duck is measured, not assumed
         run: node test/audio-ducking.mjs

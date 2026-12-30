@@ -6,5 +6,7 @@ import { title } from './title.mjs';
 import { list } from './list.mjs';
 import { counter } from './counter.mjs';
 import { quote } from './quote.mjs';
+import { media } from './media.mjs';
+import { comment } from './comment.mjs';
 
-export const TEMPLATES = { title, list, counter, quote };
+export const TEMPLATES = { title, list, counter, quote, media, comment };

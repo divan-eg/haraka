@@ -1,7 +1,7 @@
 /* Turns a film spec (script.json) into one self-contained HTML page that the
    renderer screenshots frame by frame. Everything the page needs is inline:
    fonts, runtime, scenes. No network at render time, ever. */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { THEMES, SIZES } from './themes.mjs';
@@ -45,6 +45,22 @@ function fontFaces() {
    they drift to a different weight mid-line. */
 const STACK = '"Alexandria","Noto Sans Arabic","Segoe UI",system-ui,sans-serif';
 
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml' };
+
+/* Images are inlined like the fonts: the renderer loads the page from a string,
+   so a relative path would resolve against nothing. */
+function assetReader(spec) {
+  return (rel) => {
+    if (!rel) return '';
+    if (/^data:/.test(rel)) return rel;
+    const dir = spec._dir || process.cwd();
+    const file = join(dir, rel);
+    if (!existsSync(file)) throw new Error(`missing asset ${rel} (looked in ${dir})`);
+    const ext = rel.split('.').pop().toLowerCase();
+    return `data:${MIME[ext] || 'application/octet-stream'};base64,${readFileSync(file).toString('base64')}`;
+  };
+}
+
 export function buildHtml(spec) {
   const size = SIZES[spec.size];
   if (!size) throw new Error(`unknown size ${spec.size} (use ${Object.keys(SIZES).join(', ')})`);
@@ -57,7 +73,7 @@ export function buildHtml(spec) {
   const scenes = beats.map((b, i) => {
     const tpl = TEMPLATES[b.template];
     if (!tpl) throw new Error(`beat ${i}: unknown template "${b.template}"`);
-    const { html, anim } = tpl(b, { t: theme, size, s, index: i, total: beats.length });
+    const { html, anim } = tpl(b, { t: theme, size, s, index: i, total: beats.length, asset: assetReader(spec), spec });
     return { start: b.start, dur: b.dur, html, anim, id: b.id || `b${i}` };
   });
 
@@ -77,6 +93,9 @@ padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);z-index:1}
 .stack{display:flex;flex-direction:column;gap:${s.gap}px;width:100%;max-width:100%}
 .stack.center{align-items:center;text-align:center}
 .hk-word{display:inline-block;white-space:pre}
+/* A declared line never re-breaks. If it does not fit, it overflows and the
+   DOM gate fails the render instead of quietly choosing a new break point. */
+.ln{display:block;white-space:nowrap}
 .kicker{font-size:${s.small}px;line-height:1.6;letter-spacing:0;color:var(--accent);font-weight:700}
 .head{font-size:${s.display}px;line-height:1.55;letter-spacing:0;font-weight:700;text-align:right;text-wrap:balance}
 .sub{font-size:${s.body}px;line-height:1.7;letter-spacing:0;color:var(--muted);text-align:right;font-weight:400}
@@ -94,6 +113,26 @@ display:flex;align-items:center;justify-content:center}
 .label{font-size:${s.body}px;line-height:1.7;letter-spacing:0;color:var(--muted);text-align:center}
 .mark{font-size:${Math.round(s.display * 1.4)}px;line-height:1.2;color:var(--accent);height:${Math.round(s.display * 1.2)}px;overflow:visible}
 .q{font-size:${s.title}px;line-height:1.65;letter-spacing:0;font-weight:700;text-align:right;text-wrap:balance}
+.frame{position:absolute;inset:0;overflow:hidden}
+.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 45%}
+.scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.78) 0%,rgba(0,0,0,0.25) 42%,rgba(0,0,0,0) 65%)}
+.band{position:absolute;left:var(--safe-r);right:var(--safe-l);bottom:var(--safe-b);display:flex;justify-content:flex-start}
+.cap{font-size:${s.title * 0.82}px;line-height:1.6;letter-spacing:0;font-weight:700;color:#fff;text-align:right;text-wrap:balance}
+.kicker.over{position:absolute;top:var(--safe-t);right:var(--safe-r);left:var(--safe-l);color:var(--accent);text-align:right}
+.unit{position:absolute;display:flex;flex-direction:column;gap:${Math.round(s.gap*0.5)}px;align-items:center;justify-content:center}
+.unit .line{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:inherit}
+.ln{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.endcard-group{position:absolute;text-align:center}
+.cta-line{text-align:center;color:#fff;font-weight:700;line-height:1.5;white-space:nowrap}
+.furniture{position:absolute;top:26px;right:0;display:flex;align-items:center;gap:14px;font-size:26px;line-height:1.6;color:var(--muted)}
+.avatar{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--card);border:3px solid var(--muted);color:var(--accent);font-size:30px;line-height:1.6;font-weight:700}
+.meta{display:flex;flex-direction:column;align-items:flex-start;line-height:1.5}
+.who{font-size:24px;color:var(--muted);letter-spacing:0}
+.line{font-size:${Math.round(s.title*0.9)}px;line-height:1.7;letter-spacing:0;font-weight:700;color:#fff;text-align:center;text-wrap:balance}
+.sub2{font-size:${s.body}px;line-height:1.7;letter-spacing:0;color:var(--muted);text-align:center}
+.caret{display:block;flex:0 0 3px;width:3px;height:0.8em;background:var(--accent);margin-right:6px}
+.brand.corner{position:absolute;top:var(--safe-t);right:var(--safe-r);font-size:${s.small}px;line-height:1.6;color:var(--accent);opacity:0.72}
+.brand-under{margin-top:18px;text-align:center;font-size:${s.small}px;line-height:1.6;color:var(--accent);opacity:0.72}
 .by{font-size:${s.small}px;line-height:1.6;letter-spacing:0;color:var(--muted);text-align:right}
 `;
 

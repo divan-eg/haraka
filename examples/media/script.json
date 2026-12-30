@@ -1,0 +1,16 @@
+{
+  "slug": "media-fixture",
+  "size": "1080x1920",
+  "fps": 30,
+  "theme": "midnight",
+  "numerals": "arabic-indic",
+  "voice_dir": "assets/voice",
+  "beats": [
+    { "id": "hook", "role": "hook", "template": "media", "dur": 2600, "hook": true,
+      "image": "assets/shot1.png", "kicker": "بيت واحد", "text": "الفيديو بيبدأ من أول صورة" },
+    { "id": "q", "role": "question", "template": "media", "dur": 2600,
+      "image": "assets/shot2.png", "text": "طب ليه الصورة الأولى بتفرق؟" },
+    { "id": "turn", "role": "turn", "template": "title", "dur": 2600,
+      "text": "الصورة بتحمل نص الكلام", "sub": "والنص بيحمل الباقي" }
+  ]
+}

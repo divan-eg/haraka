@@ -20,7 +20,7 @@ function animates(a) {
 export function checkMotion(spec, buildAnim) {
   const v = [];
   const size = SIZES[spec.size] || SIZES['1080x1920'];
-  const ctx = { t: THEMES[spec.theme || 'midnight'], size, s: scale(spec.size || '1080x1920') };
+  const ctx = { t: THEMES[spec.theme || 'midnight'], size, s: scale(spec.size || '1080x1920'), asset: () => '' };
   const build = buildAnim || ((beat, c) => {
     const tpl = TEMPLATES[beat.template];
     return tpl ? tpl(beat, c).anim : [];

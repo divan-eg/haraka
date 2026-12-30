@@ -1,14 +1,31 @@
 import { AUDIT } from './arabic.mjs';
 import { checkMotion } from './motion.mjs';
+import { linesProblem } from '../lines.mjs';
 import { checkWriting, checkNumbers, checkHookSelf, checkHookWords, checkBrand, checkCta, checkLength, checkSentences, checkBeatImages } from './writing.mjs';
+
+const GENRES = ['promo', 'devotional', 'adhkar', 'explainer', 'announcement', 'demo'];
 
 export function checkSpec(spec) {
   const v = [];
+  /* Genre and last frame are required input, not optional metadata: the genre
+     decides which pacing rules apply, and the last frame is the only thing that
+     answers "does this film end properly". Without them the merged pipeline
+     keeps the DOM gates and loses the checks that need context. */
+  if (!GENRES.includes(spec.genre)) {
+    v.push({ rule: 'spec/genre', detail: `genre must be one of ${GENRES.join('|')}; it decides which pacing rules apply` });
+  }
+  if (typeof spec.last_frame !== 'string' || !spec.last_frame.trim()) {
+    v.push({ rule: 'spec/last-frame', detail: 'last_frame is required: describe what the final frame shows (a brand lockup, a question card, a CTA)' });
+  }
   const nums = ['arabic-indic', 'latin'];
   if (!nums.includes(spec.numerals || 'arabic-indic')) v.push({ rule: 'spec/numerals', detail: `numerals must be one of ${nums.join('|')}` });
   if (![24, 25, 30, 50, 60].includes(spec.fps || 30)) v.push({ rule: 'spec/fps', detail: 'fps must be 24, 25, 30, 50 or 60' });
   for (const b of spec.beats || []) {
     if (typeof b.dur !== 'number' || b.dur <= 0) v.push({ rule: 'spec/beat-dur', detail: `beat ${b.id || b.template} has no positive dur` });
+    /* Break points are input. A renderer that wraps decides them itself, and
+       then a font metric change moves every golden without the spec changing. */
+    const lp = linesProblem(b);
+    if (lp) v.push({ rule: 'spec/lines', beat: b.id || b.template, detail: `beat ${b.id || b.template}: ${lp}` });
   }
   return v;
 }

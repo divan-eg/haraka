@@ -1,3 +1,5 @@
+import { lineHtml } from '../src/lines.mjs';
+
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function title(beat, ctx) {
@@ -9,7 +11,7 @@ export function title(beat, ctx) {
   const html = `
   <div class="stack">
     ${kicker}
-    <h1 class="head" dir="rtl">${esc(beat.text)}</h1>
+    <h1 class="head" dir="rtl">${lineHtml(beat, esc)}</h1>
     ${sub}
     <div class="rule"></div>
   </div>`;

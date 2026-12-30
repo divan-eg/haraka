@@ -59,6 +59,15 @@ export const AUDIT = `(function(){
         detail: 'Arabic-Indic digits while the film declares latin' });
     });
 
+    // A line the spec declared must fit. Nowrap means a too-long line runs out
+    // of its box instead of re-breaking, so this is the measurement that makes
+    // "no auto-wrap" safe rather than merely stated.
+    Array.prototype.forEach.call(scene.querySelectorAll('.ln'), function(el){
+      var over = el.scrollWidth - el.clientWidth;
+      if (over > 1) push({ rule: 'safe-area/line-overflow', el: 'line', text: (el.textContent || '').trim().slice(0, 40),
+        detail: 'declared line is ' + over + 'px wider than its box and cannot wrap; it runs out of frame' });
+    });
+
     // Word-level reveal only. If a container was split per letter, the siblings
     // average about one character and Arabic comes out disconnected.
     var words = Array.prototype.slice.call(scene.querySelectorAll('.hk-word'));

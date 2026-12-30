@@ -131,7 +131,7 @@ export function captionStart(beat, ctx) {
   const tpl = TEMPLATES[beat.template];
   if (!tpl) return null;
   const anim = tpl(beat, ctx).anim || [];
-  const text = anim.filter((a) => a && a.sel && /head|q|heading|item-text|label|sub|by/.test(a.sel));
+  const text = anim.filter((a) => a && a.sel && /head|q|heading|item-text|label|sub|by|line/.test(a.sel));
   if (!text.length) return null;
   return Math.min(...text.map((a) => a.start));
 }
@@ -140,7 +140,7 @@ export function captionStart(beat, ctx) {
 export function checkTextHold(spec) {
   const v = [];
   const beats = timing(spec);
-  const ctx = { t: null, size: null, s: null };
+  const ctx = { t: null, size: null, s: null, asset: () => '' };
   for (const b of beats) {
     const start = captionStart(b, ctx);
     if (start == null) continue;
@@ -168,7 +168,7 @@ export function voiceOnsetMs(file) {
 export function checkCaptionOnset(spec, voiceDir) {
   const v = [];
   const beats = timing(spec);
-  const ctx = { t: null, size: null, s: null };
+  const ctx = { t: null, size: null, s: null, asset: () => '' };
   beats.forEach((b, i) => {
     if (!b.say) return;
     const file = join(voiceDir, `b${i}.wav`);

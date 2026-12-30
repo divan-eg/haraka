@@ -1,0 +1,25 @@
+{
+  "why": "Rules that are declared and emitted by the gate set but have no case in  yet. This is a ratchet, not a permission slip: the suite fails if a rule is missing and not on this list, and it fails if a rule on this list starts being proven (then delete the line, so the list only shrinks).",
+  "missing": [
+    "font-loaded",
+    "numerals-mixed",
+    "writing/hook-no-self",
+    "writing/hook-word-count",
+    "writing/brand-twice",
+    "writing/cta-spoken",
+    "writing/length-default",
+    "writing/sentence-length",
+    "writing/beat-too-long",
+    "writing/too-short",
+    "writing/too-long",
+    "writing/item-length",
+    "writing/empty",
+    "writing/hook-start",
+    "writing/hook-window",
+    "writing/hook-entrance",
+    "motion/beat-has-image",
+    "motion/text-hold",
+    "motion/caption-onset",
+    "audio/missing-voice"
+  ]
+}

@@ -18,7 +18,9 @@ export function checkWriting(spec) {
   // the hook's own entrance has to finish inside 0.9s, not just start there
   if (first.template === 'title' && first.dur < 900) v.push({ rule: 'writing/hook-entrance', detail: 'hook animation does not complete before 900ms' });
 
-  for (const role of ['question', 'example', 'turn']) {
+  const genresWithoutQuestion = ['devotional'];
+  const roles = genresWithoutQuestion.includes(spec.genre) ? ['example', 'turn'] : ['question', 'example', 'turn'];
+  for (const role of roles) {
     if (!beats.some((b) => b.role === role)) v.push({ rule: `writing/missing-${role}`, detail: `no beat with role "${role}"` });
   }
   const last = beats[beats.length - 1];
@@ -119,7 +121,11 @@ export function checkBrand(spec) {
   const hits = [];
   let t = 0;
   for (const b of beats) {
-    if ((b.text || '').includes(brand) || (b.kicker || '').includes(brand)) hits.push({ start: t, dur: b.dur });
+    const carries = (b.text || '').includes(brand) || (b.kicker || '').includes(brand) || b.brand === brand;
+    if (carries) {
+      const w = Array.isArray(b.brand_ms) ? b.brand_ms[1] - b.brand_ms[0] : b.dur;
+      hits.push({ start: Array.isArray(b.brand_ms) ? t + b.brand_ms[0] : t, dur: w });
+    }
     t += b.dur;
   }
   const total = beats.reduce((a, b) => a + b.dur, 0);
@@ -156,7 +162,8 @@ export function checkSentences(spec) {
     if (!b.say) return;
     const n = words(b.say).length;
     if (n > 12) v.push({ rule: 'writing/sentence-length', beat: i, detail: `beat ${i} says ${n} words in one breath; 12 is the ceiling` });
-    const wps = n / (b.dur / 1000);
+    const speakMs = b.say_ms || b.dur;
+    const wps = n / (speakMs / 1000);
     if (wps < 2.0 || wps > 3.0) {
       v.push({ rule: 'writing/sentence-length', beat: i,
         detail: `beat ${i} speaks at ${Math.round(wps * 60)} wpm; allowed 120-180 wpm equivalent (2.0-3.0 words/s)` });

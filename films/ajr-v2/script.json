@@ -1,0 +1,136 @@
+{
+  "slug": "ajr-v2",
+  "family": "ajr-dhikr",
+  "genre": "devotional",
+  "job": "comment_ask",
+  "last_frame": "the ask اكتب ذكرك في كومنت inside the comment box, with the brand under it",
+  "brand": "أجر لا ينقطع",
+  "cta": "اكتب ذكرك في كومنت",
+  "size": "1080x1920",
+  "fps": 30,
+  "theme": "midnight",
+  "numerals": "arabic-indic",
+  "voice_dir": "assets/voice",
+  "beats": [
+    {
+      "id": "b1",
+      "role": "hook",
+      "template": "comment",
+      "dur": 2200,
+      "hook": true,
+      "image": "assets/comment_box.png",
+      "text": "سبحان الله وبحمده",
+      "brand": "أجر لا ينقطع",
+      "brand_slot": "corner",
+      "brand_ms": [
+        600,
+        2000
+      ],
+      "lines": [
+        "سبحان الله وبحمده"
+      ]
+    },
+    {
+      "id": "b2",
+      "role": "example",
+      "template": "comment",
+      "dur": 2200,
+      "image": "assets/comment_box.png",
+      "text": "سبحان الله العظيم",
+      "lines": [
+        "سبحان الله العظيم"
+      ]
+    },
+    {
+      "id": "b3",
+      "role": "example",
+      "template": "comment",
+      "dur": 2200,
+      "image": "assets/comment_box.png",
+      "text": "ذكر تقوله في ثانية",
+      "lines": [
+        "ذكر تقوله في ثانية"
+      ]
+    },
+    {
+      "id": "b4",
+      "role": "example",
+      "template": "comment",
+      "dur": 2200,
+      "image": "assets/comment_box.png",
+      "text": "ويفضل معاك طول اليوم",
+      "lines": [
+        "ويفضل معاك طول اليوم"
+      ]
+    },
+    {
+      "id": "b5",
+      "role": "example",
+      "template": "comment",
+      "dur": 1500,
+      "image": "assets/comment_box.png",
+      "text": "اكتبه في كومنت",
+      "caret": true,
+      "say": "اكتبه في كومنت",
+      "say_ms": 1500,
+      "lines": [
+        "اكتبه في كومنت"
+      ]
+    },
+    {
+      "id": "b6",
+      "role": "example",
+      "template": "comment",
+      "dur": 2200,
+      "image": "assets/comment_box.png",
+      "text": "حد يقراه ويدعي لك",
+      "lines": [
+        "حد يقراه ويدعي لك"
+      ]
+    },
+    {
+      "id": "b7",
+      "role": "example",
+      "template": "comment",
+      "dur": 2200,
+      "image": "assets/comment_box.png",
+      "text": "ذكر صغير وأجر كبير",
+      "lines": [
+        "ذكر صغير وأجر كبير"
+      ]
+    },
+    {
+      "id": "b8",
+      "role": "example",
+      "template": "comment",
+      "dur": 2000,
+      "image": "assets/comment_box.png",
+      "text": "ذكرك يفضل بعدك",
+      "lines": [
+        "ذكرك يفضل بعدك"
+      ]
+    },
+    {
+      "id": "b9",
+      "role": "turn",
+      "template": "comment",
+      "dur": 2800,
+      "image": "assets/comment_box.png",
+      "text": "اكتب ذكرك في كومنت",
+      "sub": "سبحان الله وبحمده",
+      "cta": "اكتب ذكرك في كومنت",
+      "brand": "أجر لا ينقطع",
+      "brand_slot": "endcard",
+      "say": "اكتب ذكرك في كومنت",
+      "brand_ms": [
+        0,
+        2800
+      ],
+      "say_ms": 2000,
+      "lines": [
+        "اكتب ذكرك في كومنت"
+      ]
+    }
+  ],
+  "music": "assets/bed.wav"
+}

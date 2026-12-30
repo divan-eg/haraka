@@ -1,0 +1,121 @@
+{
+  "approved": [
+    {
+      "beat": 1,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    },
+    {
+      "beat": 2,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    },
+    {
+      "beat": 3,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    },
+    {
+      "beat": 4,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    },
+    {
+      "beat": 5,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    },
+    {
+      "beat": 6,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    },
+    {
+      "beat": 7,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    },
+    {
+      "beat": 8,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    },
+    {
+      "beat": 9,
+      "source": "ajr-v2-a.mp4",
+      "encode": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "pix_fmt": "yuv420p",
+        "encoder": "Lavc62.28.103 libx264"
+      }
+    }
+  ],
+  "encode": {
+    "codec": "h264",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "pix_fmt": "yuv420p",
+    "encoder": "Lavc62.28.103 libx264"
+  },
+  "note": "Cut from the approved encode itself, not from source frames: goldens from a different encode measure the encoder, not the film."
+}

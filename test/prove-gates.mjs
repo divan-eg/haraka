@@ -9,7 +9,13 @@ import { AUDIT } from '../src/gates/arabic.mjs';
 import { checkWriting, checkNumbers } from '../src/gates/writing.mjs';
 import { checkMotion } from '../src/gates/motion.mjs';
 import { checkFrameZero, checkStaticHold, holdLimit } from '../src/gates/film.mjs';
+import { checkSpec } from '../src/gates/index.mjs';
 import { checkPhoneTest, checkVariantSet, checkMetrics } from '../src/gates/release.mjs';
+import { checkGoldenEncode } from '../src/gates/golden.mjs';
+import { checkMono, checkBassRoll, checkLra, checkTruePeak } from '../src/gates/audio.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMO = join(ROOT, 'examples/demo/script.json');
@@ -56,6 +62,30 @@ export async function proveAll() {
     rows.push({ gate: 'safe-area', rule: 'safe-area/overflow', what: 'title at 300px wide past the safe box', caught: over.length > 0, n: over.length });
   }
 
+  // a declared line that does not fit: nowrap makes it overflow instead of re-breaking
+  {
+    const spec = load();
+    const { browser, page } = await openScene(spec);
+    await page.evaluate(() => window.__haraka.seek(200));
+    await page.evaluate(() => {
+      const long = 'كلمة '.repeat(24).trim();
+      let ln = document.querySelector('.hk-scene .ln') || document.querySelector('.hk-scene .line');
+      if (!ln) {
+        /* Not every template has a declared line at this moment; put one where
+           a line would live rather than skipping the case, because a case that
+           silently skips is the same lie as a gate that never fires. */
+        const host = document.querySelector('.hk-scene .head') || document.querySelector('.hk-scene .q') || document.querySelector('.hk-scene');
+        ln = document.createElement('span');
+        ln.className = 'ln';
+        host.appendChild(ln);
+      }
+      ln.textContent = long;
+    });
+    const found = await page.evaluate(AUDIT);
+    await browser.close();
+    rows.push({ gate: 'safe-area', rule: 'safe-area/line-overflow', what: 'a declared line 24 words long, no wrap allowed', caught: found.some((f) => f.rule === 'safe-area/line-overflow'), n: found.length });
+  }
+
   // writing layer: no browser needed
   const writingCases = [
     ['writing/hook-first', 'hook not first', (s) => { s.beats.reverse(); }],
@@ -83,6 +113,80 @@ export async function proveAll() {
     spec.beats[4].say = 'المشكلة مش في الفيديو، المشكلة في أول تمنية وأربعين جزء من الثانية';
     const v = checkNumbers(spec);
     rows.push({ gate: 'numbers', rule: 'writing/number-unspoken', what: 'screen has a figure, voice has none', caught: v.some((x) => x.rule === 'writing/number-unspoken'), n: v.length });
+  }
+
+  // spec: genre and last frame are required input
+  {
+    const spec = load();
+    delete spec.genre;
+    delete spec.last_frame;
+    const v = [...checkSpec(spec)];
+    rows.push({ gate: 'spec', rule: 'spec/genre', what: 'no genre declared', caught: v.some((x) => x.rule === 'spec/genre'), n: v.length });
+    rows.push({ gate: 'spec', rule: 'spec/last-frame', what: 'no last_frame declared', caught: v.some((x) => x.rule === 'spec/last-frame'), n: v.length });
+  }
+
+  // audio band rules: proven on synthetic audio, because a rule that needs a mix
+  // to measure must still be shown to fire on a bad mix.
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'haraka-prove-'));
+    const ff = (args) => spawnSync('ffmpeg', ['-hide_banner', '-v', 'error', '-y', ...args], { encoding: 'utf8' });
+    const stereo = join(dir, 'stereo.wav');
+    const bassy = join(dir, 'bass.wav');
+    const bed = join(dir, 'bed.wav');
+    ff(['-f', 'lavfi', '-i', 'sine=frequency=440:duration=2', '-af', 'pan=stereo|c0=c0|c1=-1*c0', stereo]);
+    ff(['-f', 'lavfi', '-i', 'sine=frequency=60:duration=2', bassy]);
+    ff(['-i', bassy, '-af', 'highpass=f=200', bed]);
+    const quiet = join(dir, 'q.wav'), loud = join(dir, 'l.wav'), wide = join(dir, 'wide.wav');
+    ff(['-f', 'lavfi', '-i', 'sine=frequency=300:duration=2', '-af', 'volume=0.02', quiet]);
+    ff(['-f', 'lavfi', '-i', 'sine=frequency=300:duration=2', '-af', 'volume=0.9', loud]);
+    ff(['-i', quiet, '-i', loud, '-filter_complex', '[0][1]concat=n=2:v=0:a=1', wide]);
+    const hot = join(dir, 'hot.wav');
+    ff(['-f', 'lavfi', '-i', 'sine=frequency=500:duration=2', '-af', 'volume=20dB', '-c:a', 'pcm_f32le', hot]);
+    const peak = checkTruePeak(hot);
+    rows.push({ gate: 'audio', rule: 'audio/true-peak', what: 'a sine pushed past full scale', caught: peak.some((x) => x.rule === 'audio/true-peak'), n: peak.length });
+    const lra = checkLra(wide);
+    rows.push({ gate: 'audio', rule: 'audio/loudness-range', what: 'two seconds quiet then two seconds loud', caught: lra.some((x) => x.rule === 'audio/loudness-range'), n: lra.length });
+    const mono = checkMono(stereo);
+    const roll = checkBassRoll(bassy, bassy);   // nothing was rolled off
+    rows.push({ gate: 'audio', rule: 'audio/mono-check', what: 'a right channel inverted against the left', caught: mono.some((x) => x.rule === 'audio/mono-check'), n: mono.length });
+    rows.push({ gate: 'audio', rule: 'audio/bass-roll', what: 'a 60 Hz bed with no high-pass applied', caught: roll.some((x) => x.rule === 'audio/bass-roll'), n: roll.length });
+    if (checkBassRoll(bassy, bed).length) { console.error('✗ audio/bass-roll fires when the bed was actually rolled off'); process.exit(1); }
+  }
+
+  // spec shape: the three fields a render cannot proceed without
+  {
+    const spec = load();
+    spec.fps = 23;
+    spec.numerals = 'roman';
+    spec.beats[0].dur = 0;
+    const v = checkSpec(spec);
+    rows.push({ gate: 'spec', rule: 'spec/fps', what: 'fps 23', caught: v.some((x) => x.rule === 'spec/fps'), n: v.length });
+    rows.push({ gate: 'spec', rule: 'spec/numerals', what: 'numerals "roman"', caught: v.some((x) => x.rule === 'spec/numerals'), n: v.length });
+    rows.push({ gate: 'spec', rule: 'spec/beat-dur', what: 'a beat with dur 0', caught: v.some((x) => x.rule === 'spec/beat-dur'), n: v.length });
+  }
+
+  // lines: break points are input, not the renderer's decision
+  {
+    const spec = load();
+    delete spec.beats[0].lines;
+    const v = checkSpec(spec);
+    rows.push({ gate: 'spec', rule: 'spec/lines', what: 'a text beat with no lines array', caught: v.some((x) => x.rule === 'spec/lines'), n: v.length });
+  }
+  {
+    const spec = load();
+    spec.beats[0].lines = ['الفيديو بتاعك', 'بيتشاف ثانيتين'];
+    const v = checkSpec(spec);
+    rows.push({ gate: 'spec', rule: 'spec/lines', what: 'lines rejoin to different words than text', caught: v.some((x) => x.rule === 'spec/lines'), n: v.length });
+  }
+
+  // goldens: a golden cut from another encode measures the encoder
+  {
+    const manifest = { encode: { codec: 'h264', width: 1080, height: 1920, fps: 30, pix_fmt: 'yuv420p', encoder: 'Lavf59' } };
+    const film = { codec: 'h264', width: 1080, height: 1920, fps: 30, pix_fmt: 'yuv444p', encoder: 'Lavf60' };
+    const v = checkGoldenEncode(manifest, film);
+    rows.push({ gate: 'raster', rule: 'raster/golden-encode', what: 'goldens from yuv420p/Lavf59, film is yuv444p/Lavf60', caught: v.some((x) => x.rule === 'raster/golden-encode'), n: v.length });
+    const same = checkGoldenEncode(manifest, { ...manifest.encode });
+    if (same.length) { console.error('✗ raster/golden-encode fires on a matching encode'); process.exit(1); }
   }
 
   // motion: a template that holds still for the first half second

@@ -24,6 +24,24 @@ seeks it to an exact millisecond per frame and screenshots it, ffmpeg encodes th
 frames. A 14.6 second 1080x1920 film is 438 frames and renders in about 40
 seconds on one core, identically on every run.
 
+## Two layers, one boundary
+
+The gates are not one flat list, because each layer is blind to what the other
+sees, and flattening them loses the audio half: a DOM check cannot express "the
+caption starts 200ms after the voice", and a file check cannot see that
+letter-spacing pulled a word apart.
+
+- **DOM layer** (13 rules): content, style intent, overflow, bidi order, what the
+  rendered page computed. Measured on the live page at the moments a viewer sees.
+- **File layer** (36 rules): time, audio, cross-beat relationships, and anything
+  that only exists after encoding.
+
+Every rule declares its layer in `src/gates/layers.mjs`, and `test/layers.mjs`
+fails the build if a rule has none. The boundary is a decision, not an accident:
+the video-craft agent's own test showed a DOM-and-CSS check returning the same 20
+of 22 on a film with one beat's Arabic reversed, so a layer that cannot see the
+difference is the weaker half for anything the pixels show.
+
 ## Read next
 
 - [SKILL.md](SKILL.md): the cold-start procedure an agent follows
@@ -55,7 +73,7 @@ node bin/haraka.mjs render examples/demo/script.json
 ```
 
 `npm test` runs the whole check set the way CI does: frontmatter parsing, all
-21 gate-breakage cases, the demo build, the audio duck measurement, and a check
+34 gate-breakage cases, the demo build, the audio duck measurement, and a check
 that this README's numbers match what the build actually enforces.
 
 Output: `examples/demo/out/demo.mp4`.
@@ -72,8 +90,8 @@ the words do not do their job.
 
 ## The gates
 
-Every check below fails the build: 35 rules in total. `node bin/haraka.mjs prove`
-breaks 21 of them on purpose and asserts that each one fires, and a test keeps
+Every check below fails the build: 43 rules in total. `node bin/haraka.mjs prove`
+breaks 34 of them on purpose and asserts that each one fires, and a test keeps
 this page honest so neither number can drift from the code.
 
 **Arabic, measured on the live page**
@@ -89,11 +107,19 @@ this page honest so neither number can drift from the code.
 | `numerals` | digits that disagree with the film's declared policy |
 | `fragmentation` | Arabic split into one span per letter |
 | `safe-area/overflow` | any text box outside the platform safe area |
+| `safe-area/line-overflow` | a declared line that does not fit its box; it overflows and fails rather than re-breaking |
+| `spec/lines` | a text beat with no declared line array, or lines that rejoin to different words than the sentence |
+| `spec/fps` | fps outside 24/25/30/50/60 |
+| `spec/numerals` | a numeral policy that is neither arabic-indic nor latin |
+| `spec/beat-dur` | a beat with no positive duration |
+| `raster/golden-encode` | goldens cut from a different encode than the film under test |
 
 **Writing and structure, from the spec**
 
 | rule | catches |
 |---|---|
+| `spec/genre` | a spec with no genre; the genre decides which pacing rules apply |
+| `spec/last-frame` | a spec that does not say what its final frame shows |
 | `writing/hook-first` | a first beat that is not the hook |
 | `writing/missing-question` | no question beat |
 | `writing/turn-last` | a film that does not end on the turn |

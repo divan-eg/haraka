@@ -65,6 +65,7 @@ function resolveAutoDurations(spec, specPath) {
 
 function loadSpec(path) {
   const spec = readSpec(path);
+  spec._dir = dirname(resolve(path));
   resolveAutoDurations(spec, path);
   const size = SIZES[spec.size];
   if (!size) throw new Error(`unknown size ${spec.size}`);
